@@ -107,6 +107,7 @@ To correct a name, add the school to `[schools]` and run `schools build`. To rec
 | --- | --- | --- |
 | `roll_number`, `academic_year`, `name` | Both | As in the school files. `name` is the name in that year. |
 | `school_year` | Both | School year as text, for example `2025/26`. |
+| `county` | Both | County in that year's list. Empty for post-primary schools in 2011/12: see [Limitations of the data](#limitations-of-the-data). |
 | `special_school` | Primary | As in the school files. |
 | `female`, `male`, `total` | Both | Enrolment on 30 September. |
 | `junior_infants` to `class_6` | Primary | Enrolment by class. Available from 2020/21. |
@@ -117,6 +118,7 @@ To correct a name, add the school to `[schools]` and run `schools build`. To rec
 ## Limitations of the data
 
 - **Change in definition in 2016/17, post-primary.** Up to 2015/16, the post-primary lists include further-education colleges and PLC students. From 2016/17 they do not. Total enrolment falls by 7% between those years for this reason. Do not compare totals across this break without `includes_plc`.
+- **County in the enrolment files.** The post-primary list for 2011/12 gives the local authority but not the county, so `county` is empty for that year. For other years, `county` is the Department's value for that year. The value changes between lists for nine primary and two post-primary schools: for example, Celbridge Community School (`91614B`) is in Dublin in 2017/18 and 2018/19 and in Kildare in other years. A new school can also be in a different county from the school that it replaces. A county total can therefore rise or fall in one year without a change in the number of pupils in the area.
 - **Schools without a location.** The Department gives no coordinates for two special schools that opened in 2025/26: Lucan Community Special School (`20595W`) and Belmayne Community Special School (`20596B`). Their geometry and derived columns are empty.
 - **Five-year change for new schools.** A school that opened in the last five years shows a large `change_5y_pct`. The figure does not describe growth of an established school.
 - **Deprivation describes the area.** The index applies to the ED that contains the school building. It does not describe the pupils of the school. Use `deis` for the Department's classification of the school.
