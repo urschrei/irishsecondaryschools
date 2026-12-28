@@ -71,7 +71,7 @@ class Level:
         return sorted(lists, key=lambda s: s.academic_year or 0)
 
     def panel_columns(self) -> list[str]:
-        columns = ["roll_number", "academic_year", "school_year", "name"]
+        columns = ["roll_number", "academic_year", "school_year", "name", "county"]
         if self is PRIMARY:
             columns.append("special_school")
         columns += ["female", "male", "total", *self.groups]

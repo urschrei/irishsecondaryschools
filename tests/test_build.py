@@ -1,6 +1,11 @@
 import pandas as pd
 
-from irish_schools.build import apply_spellings, review_names
+from irish_schools.build import (
+    POST_PRIMARY,
+    apply_spellings,
+    build_panel,
+    review_names,
+)
 from irish_schools.names import Spellings
 
 
@@ -31,6 +36,24 @@ def test_apply_spellings():
     # The override applies only in years with the current name.
     assert out[0]["name"].tolist() == ["S N Pádraig", "Rath Mor N S"]
     assert out[2]["name"].tolist() == ["S N Ráth Mór", "Rath N S"]
+
+
+def test_build_panel_keeps_the_county_of_each_year():
+    frames = [
+        frame(2011, [("00001A", "A School")]),
+        frame(2012, [("00001A", "A School"), ("00002B", "Closed School")]),
+        frame(2013, [("00001A", "A School")]),
+    ]
+    for df in frames:
+        df[["female", "male", "total"]] = [10, 20, 30]
+    # The list for the first year has no county.
+    frames[1]["county"] = pd.Series(["Offaly", "Cork"], dtype="string")
+    frames[2]["county"] = pd.Series(["Laois"], dtype="string")
+    panel = build_panel(POST_PRIMARY, frames)
+
+    assert panel["roll_number"].tolist() == ["00001A"] * 3 + ["00002B"]
+    assert pd.isna(panel["county"].iloc[0])
+    assert panel["county"].tolist()[1:] == ["Offaly", "Laois", "Cork"]
 
 
 def test_review_names():

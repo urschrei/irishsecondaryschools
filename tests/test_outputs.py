@@ -6,7 +6,7 @@ import pytest
 from shapely.geometry import box
 
 from irish_schools import dept
-from irish_schools.build import LEVELS, OUTPUT_DIR, Level
+from irish_schools.build import LEVELS, OUTPUT_DIR, POST_PRIMARY, Level
 
 # Republic of Ireland, with a margin for islands.
 IRELAND = box(-10.7, 51.3, -5.9, 55.5)
@@ -90,6 +90,19 @@ def test_points_match_latest_panel_year(level):
     panel = panel_of(level)
     latest = panel[panel["academic_year"] == panel["academic_year"].max()]
     assert set(latest["roll_number"]) == set(points_of(level)["roll_number"])
+
+
+def test_panel_has_the_county_of_each_year(level):
+    panel = panel_of(level)
+    # The post-primary list for 2011/12 has no county.
+    no_county = (panel["academic_year"] == 2011) & (level is POST_PRIMARY)
+    assert (panel["county"].isna() == no_county).all()
+
+    points = points_of(level).set_index("roll_number")["county"]
+    assert set(panel["county"].dropna()) == set(points)
+    latest = panel[panel["academic_year"] == panel["academic_year"].max()]
+    latest = latest.set_index("roll_number")["county"]
+    assert latest.equals(points[latest.index])
 
 
 def test_post_primary_panel_flags_plc_years(level):
